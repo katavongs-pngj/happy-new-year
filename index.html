@@ -22,11 +22,26 @@
     }
     .screen.active { display: flex; }
 
+    .intro-box { display: flex; flex-direction: column; align-items: center; gap: 14px; }
     .intro-box h1 {
       font-size: clamp(26px, 5.5vw, 44px);
       font-weight: 600; color: #f7f9ff;
       text-shadow: 0 0 24px rgba(170, 200, 255, 0.45);
-      margin-bottom: 22px;
+    }
+    .fuse-wrap {
+      position: relative; width: 230px; height: 64px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .fuse-line {
+      width: 100%; height: 6px; border-radius: 999px;
+      background: linear-gradient(90deg, #8a5a2b, #ffd98a);
+      box-shadow: 0 0 12px rgba(255, 210, 120, 0.35);
+    }
+    .fuse-spark {
+      position: absolute; left: 0; width: 22px; height: 22px; border-radius: 50%;
+      background: radial-gradient(circle, #fff 18%, #ffd463 55%, #ff5a26 100%);
+      box-shadow: 0 0 18px #ffd463, 0 0 34px #ff5a26;
+      opacity: 0; transform: translateX(-50%); pointer-events: none;
     }
     .btn {
       background: linear-gradient(135deg, #ffe59e, #d98a2b);
@@ -34,6 +49,7 @@
       padding: 12px 30px; font-size: 15.5px; font-weight: 700;
       cursor: pointer; box-shadow: 0 10px 28px rgba(255, 198, 96, 0.38);
     }
+    .btn:disabled { opacity: 0.65; cursor: default; }
 
     .ring-count {
       width: clamp(140px, 34vw, 205px); height: clamp(140px, 34vw, 205px);
@@ -118,8 +134,12 @@
 
   <section id="introScreen" class="screen active">
     <div class="intro-box">
-      <h1>ເບິ່ງພຸນຳກັນບໍ່ 🎇</h1>
-      <button id="startBtn" class="btn">ຈູດພຸເລີຍ</button>
+      <h1>ຈູດພຸນຳກັນນະປີນີ້ 🎇</h1>
+      <div class="fuse-wrap">
+        <div class="fuse-line"></div>
+        <div id="fuseSpark" class="fuse-spark"></div>
+      </div>
+      <button id="startBtn" class="btn">ກົດຈູດພຸ</button>
     </div>
   </section>
 
@@ -155,11 +175,11 @@
   </section>
 
   <script>
-    const MESSAGE = "Happy New Year, B 🎇 ຂໍອວຍພອນໃຫ້ເຈົ້າມີແຕ່ຄວາມສຸກ ສຸຂະພາບແຂງແຮງ ປະສົບຜົນສຳເລັດໃນທຸກດ້ານ, ຂ້ອຍຂໍນຳອາຫຼີລະກັບມາຢູ່ນຳຂ້ອຍສາ ຂ້ອຍຮັກເຈົ້າອາຫຼີ ແລະ ໃຫ້ໂອກາດຂ້ອຍແນ່ ຂ້ອຍສັນຍາຊິດູແລເຈົ້າເປັນຢ່າງດີ ໃຫ້ເຮົາໄດ້ສົມຫວັງນຳກັນສາບີເອີຍ ຂໍອາຫຼີກັບມາຢູ່ນຳກັນ ແລະ ຄຽງຂ້າງກັນຕະຫຼອດໄປ 🙏🏻❤️";
+    const MESSAGE = "Happy New Year 🎇 ຂໍອວຍພອນໃຫ້ເຈົ້າມີແຕ່ຄວາມສຸກສຸຂະພາບແຂງແຮງປະສົບຜົນສຳເລັດໃນທຸກດ້ານ,ຂ້ອຍຂໍນຳອາຫຼີລະກັບມາຢູ່ນຳຂ້ອຍສາຂ້ອຍຮັກເຈົ້າອາຫຼີແລະໃຫ້ໂອກາດຂ້ອຍແນ່ຂ້ອຍສັນຍາຊິດູແລເຈົ້າເປັນຢ່າງດີໃຫ້ເຮົາໄດ້ສົມຫວັງນຳກັນສາບີເອີຍຂໍອາຫຼີກັບມາຢູ່ນຳກັນແລະຄຽງຂ້າງກັນຕະຫຼອດໄປມີເວລາວ່າງໄປຫຼີ້ນດາລາດນຳກັນນໍ 🙏🏻❤️";
 
     const canvas = document.getElementById("fwCanvas");
     const ctx = canvas.getContext("2d");
-    let w, h, particles = [], rockets = [], timers = [], typingTimer = null;
+    let w, h, particles = [], rockets = [], timers = [], typingTimer = null, igniting = false;
 
     function resize() {
       w = canvas.width = window.innerWidth;
@@ -174,6 +194,56 @@
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!audioCtx) audioCtx = new AC();
         if (audioCtx.state === "suspended") audioCtx.resume();
+      } catch (_) {}
+    }
+    function playFuseSizzle(dur = 1.1) {
+      try {
+        if (!audioCtx) return;
+        const len = Math.floor(audioCtx.sampleRate * dur);
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.45;
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const hp = audioCtx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 2400;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.22, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + dur);
+        src.connect(hp); hp.connect(g); g.connect(audioCtx.destination);
+        src.start();
+      } catch (_) {}
+    }
+    function playLaunchWhoosh() {
+      try {
+        if (!audioCtx) return;
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(240, t);
+        osc.frequency.exponentialRampToValueAtTime(1600, t + 0.55);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(0.14, t + 0.12);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.6);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + 0.62);
+      } catch (_) {}
+    }
+    function playCrackle(vol = 0.12) {
+      try {
+        if (!audioCtx) return;
+        const len = Math.floor(audioCtx.sampleRate * 0.35);
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = Math.random() < 0.04 ? (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.45)) : 0;
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const bp = audioCtx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 3200;
+        const g = audioCtx.createGain(); g.gain.value = vol;
+        src.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
+        src.start();
       } catch (_) {}
     }
     function playCount(num) {
@@ -199,24 +269,36 @@
         }
       } catch (_) {}
     }
-    function playBoom(vol = 0.3) {
+    function playBoom(vol = 0.34) {
       try {
         if (!audioCtx) return;
-        const len = Math.floor(audioCtx.sampleRate * 0.65);
+        const t = audioCtx.currentTime;
+        const len = Math.floor(audioCtx.sampleRate * 0.72);
         const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
         const data = buf.getChannelData(0);
         for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.32));
         const src = audioCtx.createBufferSource();
         src.buffer = buf;
-        const lp = audioCtx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 340;
+        const lp = audioCtx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 380;
         const g = audioCtx.createGain(); g.gain.value = vol;
         src.connect(lp); lp.connect(g); g.connect(audioCtx.destination);
         src.start();
+
+        const sub = audioCtx.createOscillator();
+        const sg = audioCtx.createGain();
+        sub.type = "sine";
+        sub.frequency.setValueAtTime(110, t); sub.frequency.exponentialRampToValueAtTime(38, t + 0.38);
+        sg.gain.setValueAtTime(0.24, t); sg.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+        sub.connect(sg); sg.connect(audioCtx.destination);
+        sub.start(t); sub.stop(t + 0.44);
       } catch (_) {}
     }
 
-    function burst(x, y, hue = null) {
-      playBoom(0.24);
+    function burst(x, y, hue = null, withSound = true) {
+      if (withSound) {
+        playBoom(0.32);
+        playCrackle(0.12);
+      }
       const base = hue ?? Math.random() * 360;
       for (let i = 0; i < 120; i++) {
         const ang = (Math.PI * 2 * i) / 120 + (Math.random() - 0.5) * 0.1;
@@ -231,8 +313,9 @@
       }
     }
 
-    function launchRocket(tx, ty, hue = null) {
-      rockets.push({ x: w * (0.25 + Math.random() * 0.5), y: h, tx, ty, hue });
+    function launchRocket(tx, ty, hue = null, withSound = true) {
+      if (withSound) playLaunchWhoosh();
+      rockets.push({ x: w * (0.25 + Math.random() * 0.5), y: h, tx, ty, hue, withSound });
     }
 
     function loop() {
@@ -240,7 +323,7 @@
       ctx.fillRect(0, 0, w, h);
 
       if (Math.random() < 0.045) {
-        launchRocket(w * (0.15 + Math.random() * 0.7), h * (0.16 + Math.random() * 0.28));
+        launchRocket(w * (0.15 + Math.random() * 0.7), h * (0.16 + Math.random() * 0.28), null, false);
       }
 
       rockets = rockets.filter(r => {
@@ -250,7 +333,7 @@
         ctx.strokeStyle = "#ffe8ad"; ctx.lineWidth = 2.6;
         ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(r.x, r.y); ctx.stroke();
         if (Math.hypot(r.tx - r.x, r.ty - r.y) < 12) {
-          burst(r.tx, r.ty, r.hue);
+          burst(r.tx, r.ty, r.hue, r.withSound);
           return false;
         }
         return true;
@@ -290,23 +373,45 @@
     }
 
     const countNum = document.getElementById("countNum");
-    document.getElementById("startBtn").addEventListener("click", () => {
+    const startBtn = document.getElementById("startBtn");
+    const fuseSpark = document.getElementById("fuseSpark");
+
+    startBtn.addEventListener("click", () => {
+      if (igniting) return;
+      igniting = true;
+      startBtn.disabled = true;
       clearTimers();
-      showScreen("count");
-      [3, 2, 1].forEach((n, idx) => {
-        timers.push(setTimeout(() => {
-          countNum.textContent = n;
-          playCount(n);
-        }, idx * 1200));
-      });
-      timers.push(setTimeout(() => {
-        launchRocket(w * 0.5, h * 0.3, 45);
-        timers.push(setTimeout(() => {
-          showScreen("title");
-          burst(w * 0.25, h * 0.28, 335);
-          burst(w * 0.75, h * 0.28, 205);
-        }, 650));
-      }, 3600));
+      unlockAudio();
+      playFuseSizzle(1.05);
+
+      const t0 = performance.now(), dur = 1050;
+      fuseSpark.style.opacity = "1";
+      function stepFuse(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        fuseSpark.style.left = `${p * 100}%`;
+        if (p < 1) {
+          requestAnimationFrame(stepFuse);
+        } else {
+          fuseSpark.style.opacity = "0";
+          launchRocket(w * 0.5, h * 0.32, 45, true);
+          showScreen("count");
+          [3, 2, 1].forEach((n, idx) => {
+            timers.push(setTimeout(() => {
+              countNum.textContent = n;
+              playCount(n);
+            }, idx * 1200));
+          });
+          timers.push(setTimeout(() => {
+            launchRocket(w * 0.5, h * 0.3, 45, true);
+            timers.push(setTimeout(() => {
+              showScreen("title");
+              burst(w * 0.25, h * 0.28, 335, true);
+              timers.push(setTimeout(() => burst(w * 0.75, h * 0.28, 205, true), 260));
+            }, 650));
+          }, 3600));
+        }
+      }
+      requestAnimationFrame(stepFuse);
     });
 
     const puzzleGrid = document.getElementById("puzzleGrid");
@@ -347,7 +452,7 @@
             if (order.every((v, i) => v === i)) {
               puzzleDone = true;
               puzzleGrid.classList.add("solved");
-              burst(w * 0.5, h * 0.45, 335);
+              burst(w * 0.5, h * 0.45, 335, true);
               timers.push(setTimeout(openCard, 900));
             }
           }
@@ -370,12 +475,16 @@
     }
 
     document.getElementById("toPuzzleBtn").addEventListener("click", () => {
+      unlockAudio();
       initPuzzle();
       showScreen("puzzle");
     });
 
     document.getElementById("replayBtn").addEventListener("click", () => {
       clearTimers();
+      igniting = false;
+      startBtn.disabled = false;
+      fuseSpark.style.left = "0%";
       showScreen("intro");
     });
   </script>
