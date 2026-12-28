@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Happy New Year 2027 — B ❤️ B (v7)</title>
+  <title>Happy New Year 2027 — B ❤️ B (v8)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -116,7 +116,7 @@
     <div class="intro-box">
       <div class="intro-sub">ປີໃໝ່ນີ້...</div>
       <h1>ຈຸດພຸນຳກັນນະ 🎇</h1>
-      <div class="intro-hint">ແຕະທີ່ສາຍຈູດພຸ</div>
+      <div class="intro-hint">ແຕະທີ່ສາຍຊະນວນເພື່ອຈູດພຸ</div>
     </div>
   </section>
   <div id="fuseHit" class="fuse-hit"></div>
@@ -147,15 +147,9 @@
   </section>
 
   <script>
-    const MESSAGE = "Happy New Year Ner Bee🎇 ຂໍອວຍພອນໃຫ້ເຈົ້າມີແຕ່ຄວາມສຸກ ສຸຂະພາບແຂງແຮງ ປະສົບຜົນສຳເລັດໃນທຸກດ້ານ, ຂ້ອຍຂໍນຳອາຫຼີລະກັບມາຢູ່ນຳຂ້ອຍສາ ຂ້ອຍຮັກເຈົ້າອາຫຼີ ແລະ ໃຫ້ໂອກາດຂ້ອຍແນ່ ຂ້ອຍສັນຍາຊິດູແລເຈົ້າເປັນຢ່າງດີ ໃຫ້ເຮົາໄດ້ສົມຫວັງນຳກັນສາບີເອີຍ ຂໍອາຫຼີກັບມາຢູ່ນຳກັນ ແລະ ຄຽງຂ້າງກັນຕະຫຼອດໄປ ໄວມີເວລາວ່າງໄປຫຼີ້ນດາລາດນຳກັນນໍ 🙏🏻❤️";
+    const MESSAGE = "Happy New Year, B 🎇 ຂໍອວຍພອນໃຫ້ເຈົ້າມີແຕ່ຄວາມສຸກ ສຸຂະພາບແຂງແຮງ ປະສົບຜົນສຳເລັດໃນທຸກດ້ານ, ຂ້ອຍຂໍນຳອາຫຼີລະກັບມາຢູ່ນຳຂ້ອຍສາ ຂ້ອຍຮັກເຈົ້າອາຫຼີ ແລະ ໃຫ້ໂອກາດຂ້ອຍແນ່ ຂ້ອຍສັນຍາຊິດູແລເຈົ້າເປັນຢ່າງດີ ໃຫ້ເຮົາໄດ້ສົມຫວັງນຳກັນສາບີເອີຍ ຂໍອາຫຼີກັບມາຢູ່ນຳກັນ ແລະ ຄຽງຂ້າງກັນຕະຫຼອດໄປ 🙏🏻❤️";
 
-    // Optional real voice audio files in repo root (if present, they play instead of TTS)
-    const VOICE_FILES = {
-      3: "three.mp3",
-      2: "two.mp3",
-      1: "one.mp3",
-      hny: "hny.mp3"
-    };
+    const VOICE_FILES = { 3: "three.mp3", 2: "two.mp3", 1: "one.mp3", hny: "hny.mp3" };
     const voicePlayers = {};
     Object.entries(VOICE_FILES).forEach(([k, src]) => {
       const a = new Audio(src);
@@ -190,7 +184,24 @@
       } catch (_) {}
     }
 
-    // Pure thump ("ຕຸ້ມໆ") firework explosion sound — no hiss, no crackle, no whoosh
+    // Soft low thump when rocket leaves the mortar (no whistle/whoosh)
+    function playLiftThump() {
+      try {
+        if (!audioCtx) return;
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(110, t);
+        osc.frequency.exponentialRampToValueAtTime(42, t + 0.18);
+        g.gain.setValueAtTime(0.42, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + 0.22);
+      } catch (_) {}
+    }
+
+    // Deep "ຕຸ້ມໆ" blast sound when firework bursts
     function playBoom(vol = 1.0) {
       try {
         if (!audioCtx) return;
@@ -199,25 +210,25 @@
         const sub = audioCtx.createOscillator();
         const sg = audioCtx.createGain();
         sub.type = "sine";
-        sub.frequency.setValueAtTime(145, t);
-        sub.frequency.exponentialRampToValueAtTime(34, t + 0.42);
-        sg.gain.setValueAtTime(0.95 * vol, t);
-        sg.gain.exponentialRampToValueAtTime(0.001, t + 0.48);
+        sub.frequency.setValueAtTime(155, t);
+        sub.frequency.exponentialRampToValueAtTime(30, t + 0.52);
+        sg.gain.setValueAtTime(1.0 * vol, t);
+        sg.gain.exponentialRampToValueAtTime(0.001, t + 0.58);
         sub.connect(sg); sg.connect(audioCtx.destination);
-        sub.start(t); sub.stop(t + 0.5);
+        sub.start(t); sub.stop(t + 0.6);
 
-        const len = Math.floor(audioCtx.sampleRate * 0.45);
+        const len = Math.floor(audioCtx.sampleRate * 0.55);
         const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
         const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.2));
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.18));
         const src = audioCtx.createBufferSource();
         src.buffer = buf;
         const lp = audioCtx.createBiquadFilter();
         lp.type = "lowpass";
-        lp.frequency.setValueAtTime(210, t);
+        lp.frequency.setValueAtTime(170, t);
         const g = audioCtx.createGain();
-        g.gain.setValueAtTime(0.75 * vol, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+        g.gain.setValueAtTime(0.88 * vol, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
         src.connect(lp); lp.connect(g); g.connect(audioCtx.destination);
         src.start(t);
       } catch (_) {}
@@ -354,6 +365,7 @@
     }
 
     function launchRocket(tx, ty, hue = null, linesAfter = null, withSound = true) {
+      if (withSound) playLiftThump();
       rockets.push({ x: w * 0.5, y: horizon - 46, tx, ty, hue, linesAfter, withSound });
     }
 
