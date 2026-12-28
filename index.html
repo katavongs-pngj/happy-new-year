@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Happy New Year 2027 — B ❤️ B (v10)</title>
+  <title>Happy New Year 2027 — B ❤️ B (v11)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -155,7 +155,7 @@
   </section>
 
   <script>
-    const MESSAGE = "Happy New Year Ner Bee🫶🏻❤️ ຂໍອວຍພອນໃຫ້ເຈົ້າມີແຕ່ຄວາມສຸກ ສຸຂະພາບແຂງແຮງ ປະສົບຜົນສຳເລັດໃນທຸກດ້ານ, ຂ້ອຍຂໍນຳອາຫຼີລະກັບມາຢູ່ນຳຂ້ອຍສາ ຂ້ອຍຮັກເຈົ້າອາຫຼີ ແລະ ໃຫ້ໂອກາດຂ້ອຍແນ່ ຂ້ອຍສັນຍາຊິດູແລເຈົ້າເປັນຢ່າງດີ ໃຫ້ເຮົາໄດ້ສົມຫວັງນຳກັນສາບີເອີຍ ຂໍອາຫຼີກັບມາຢູ່ນຳກັນ ແລະ ຄຽງຂ້າງກັນຕະຫຼອດໄປຂອ້ຍຍັງຮັກເຈົ້າຕະຫຼອດບໍ່ວ່າຈະເປັນຈັ່ງໃດ ໄວມີເວລາວ່າງໄປຫຼີ້ນດາລາດນຳກັນນໍ 🙏🏻❤️";
+    const MESSAGE = "Happy New Year🎇 Ner Bee❤️🫶🏻 ຂໍອວຍພອນໃຫ້ເຈົ້າມີແຕ່ຄວາມສຸກ ສຸຂະພາບແຂງແຮງ ປະສົບຜົນສຳເລັດໃນທຸກດ້ານ, ຂ້ອຍຂໍນຳອາຫຼີລະກັບມາຢູ່ນຳຂ້ອຍສາ ຂ້ອຍຮັກເຈົ້າອາຫຼີ ແລະ ໃຫ້ໂອກາດຂ້ອຍແນ່ ຂ້ອຍສັນຍາຊິດູແລເຈົ້າເປັນຢ່າງດີ ໃຫ້ເຮົາໄດ້ສົມຫວັງນຳກັນສາບີເອີຍ ຂໍອາຫຼີກັບມາຢູ່ນຳກັນ ແລະ ຄຽງຂ້າງກັນຕະຫຼອດໄປຂອ້ຍຍັງຮັກເຈົ້າຕະຫຼອດບໍ່ຊິເປັນຈັ່ງໃດ 🙏🏻❤️"; 
 
     const VOICE_FILES = { 3: "three.mp3", 2: "two.mp3", 1: "one.mp3", hny: "hny.mp3" };
     const voicePlayers = {};
@@ -189,16 +189,21 @@
     window.addEventListener("resize", resize);
     resize();
 
-    let audioCtx = null;
+    let audioCtx = null, masterGain = null;
     function unlockAudioSync() {
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
-        if (!audioCtx) audioCtx = new AC();
+        if (!audioCtx) {
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 1.6;
+          masterGain.connect(audioCtx.destination);
+        }
         if (audioCtx.state === "suspended") audioCtx.resume();
         const buf = audioCtx.createBuffer(1, 1, 22050);
         const src = audioCtx.createBufferSource();
         src.buffer = buf;
-        src.connect(audioCtx.destination);
+        src.connect(masterGain || audioCtx.destination);
         src.start(0);
       } catch (_) {}
       try {
@@ -212,25 +217,26 @@
 
     function playLiftThump() {
       try {
-        if (!audioCtx) return;
+        if (!audioCtx || !masterGain) return;
         const t = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(110, t);
+        osc.frequency.setValueAtTime(125, t);
         osc.frequency.exponentialRampToValueAtTime(42, t + 0.18);
-        g.gain.setValueAtTime(0.42, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
-        osc.connect(g); g.connect(audioCtx.destination);
-        osc.start(t); osc.stop(t + 0.22);
+        g.gain.setValueAtTime(0.55, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        osc.connect(g); g.connect(masterGain);
+        osc.start(t); osc.stop(t + 0.24);
       } catch (_) {}
     }
 
+    // Louder deep "ຕຸ້ມໆ" blast sound when firework bursts
     function playBoom(vol = 1.0) {
       let playedFile = false;
       try {
         const clone = boomAudio.cloneNode();
-        clone.volume = Math.min(1, vol);
+        clone.volume = 1.0;
         const p = clone.play();
         if (p && typeof p.then === "function") {
           p.then(() => { playedFile = true; }).catch(() => {});
@@ -239,54 +245,77 @@
 
       if (playedFile) return;
       try {
-        if (!audioCtx) return;
+        if (!audioCtx || !masterGain) return;
         const t = audioCtx.currentTime;
 
         const sub = audioCtx.createOscillator();
         const sg = audioCtx.createGain();
         sub.type = "sine";
-        sub.frequency.setValueAtTime(155, t);
-        sub.frequency.exponentialRampToValueAtTime(30, t + 0.52);
+        sub.frequency.setValueAtTime(175, t);
+        sub.frequency.exponentialRampToValueAtTime(28, t + 0.62);
         sg.gain.setValueAtTime(1.0 * vol, t);
-        sg.gain.exponentialRampToValueAtTime(0.001, t + 0.58);
-        sub.connect(sg); sg.connect(audioCtx.destination);
-        sub.start(t); sub.stop(t + 0.6);
+        sg.gain.exponentialRampToValueAtTime(0.001, t + 0.68);
+        sub.connect(sg); sg.connect(masterGain);
+        sub.start(t); sub.stop(t + 0.7);
 
-        const len = Math.floor(audioCtx.sampleRate * 0.55);
+        const punch = audioCtx.createOscillator();
+        const pg = audioCtx.createGain();
+        punch.type = "triangle";
+        punch.frequency.setValueAtTime(110, t);
+        punch.frequency.exponentialRampToValueAtTime(36, t + 0.28);
+        pg.gain.setValueAtTime(0.85 * vol, t);
+        pg.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+        punch.connect(pg); pg.connect(masterGain);
+        punch.start(t); punch.stop(t + 0.34);
+
+        const len = Math.floor(audioCtx.sampleRate * 0.65);
         const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
         const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.18));
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.2));
         const src = audioCtx.createBufferSource();
         src.buffer = buf;
         const lp = audioCtx.createBiquadFilter();
         lp.type = "lowpass";
-        lp.frequency.setValueAtTime(170, t);
+        lp.frequency.setValueAtTime(210, t);
         const g = audioCtx.createGain();
-        g.gain.setValueAtTime(0.88 * vol, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
-        src.connect(lp); lp.connect(g); g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(1.0 * vol, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+        src.connect(lp); lp.connect(g); g.connect(masterGain);
         src.start(t);
       } catch (_) {}
     }
 
-    function playVoice(key, fallbackText) {
+    function pickExpressiveVoice() {
+      const preferred = [
+        /Samantha/i, /Ava/i, /Jenny/i, /Aria/i, /Google UK English Female/i, /en-US/i, /^en/i
+      ];
+      for (const re of preferred) {
+        const match = cachedVoices.find(v => re.test(v.name) || re.test(v.lang));
+        if (match) return match;
+      }
+      return cachedVoices[0] || null;
+    }
+
+    function playVoice(key, fallbackText, opts = {}) {
       const player = voicePlayers[key];
       if (player) {
         player.currentTime = 0;
-        player.play().catch(() => speakFallback(fallbackText));
+        player.volume = 1.0;
+        player.play().catch(() => speakFallback(fallbackText, opts));
       } else {
-        speakFallback(fallbackText);
+        speakFallback(fallbackText, opts);
       }
     }
 
-    function speakFallback(text) {
+    function speakFallback(text, { rate = 0.96, pitch = 1.18 } = {}) {
       try {
         if (!("speechSynthesis" in window)) return;
         const u = new SpeechSynthesisUtterance(text);
-        const voice = cachedVoices.find(v => /^en/i.test(v.lang)) || cachedVoices[0];
+        const voice = pickExpressiveVoice();
         if (voice) u.voice = voice;
         u.lang = voice ? voice.lang : "en-US";
-        u.rate = 0.88;
+        u.rate = rate;
+        u.pitch = pitch;
         u.volume = 1;
         window.speechSynthesis.speak(u);
       } catch (_) {}
@@ -385,7 +414,7 @@
     }
 
     function burst(x, y, hue = null, withSound = true) {
-      if (withSound) playBoom(0.95);
+      if (withSound) playBoom(1.0);
       const base = hue ?? Math.random() * 360;
       for (let i = 0; i < 68; i++) {
         const ang = (Math.PI * 2 * i) / 68 + (Math.random() - 0.5) * 0.12;
@@ -468,7 +497,7 @@
       e.stopPropagation();
       unlockAudioSync();
       playBoom(1.0);
-      speakFallback("Three");
+      speakFallback("Happy New Year!", { rate: 1.0, pitch: 1.25 });
     });
 
     const fuseHit = document.getElementById("fuseHit");
@@ -486,13 +515,13 @@
           fuseBurning = false; showMortar = false; fuseHit.style.pointerEvents = "none"; fireworksEnabled = true;
 
           [
-            { key: 3, n: 3, word: "Three" },
-            { key: 2, n: 2, word: "Two" },
-            { key: 1, n: 1, word: "One" }
+            { key: 3, n: 3, word: "Three!", pitch: 1.12 },
+            { key: 2, n: 2, word: "Two!", pitch: 1.2 },
+            { key: 1, n: 1, word: "One!", pitch: 1.32 }
           ].forEach((item, idx) => {
             timers.push(setTimeout(() => {
               launchRocket(w * 0.5, h * 0.34, 45, [{ text: String(item.n), fontSize: 132, yRatio: 0.34 }], true);
-              timers.push(setTimeout(() => playVoice(item.key, item.word), 240));
+              timers.push(setTimeout(() => playVoice(item.key, item.word, { rate: 0.96, pitch: item.pitch }), 240));
             }, idx * 2600));
           });
 
@@ -501,7 +530,7 @@
               { text: "Happy New Year", fontSize: 68, yRatio: 0.24 },
               { text: "2027", fontSize: 96, yRatio: 0.39 }
             ], true);
-            timers.push(setTimeout(() => playVoice("hny", "Happy New Year 2027"), 300));
+            timers.push(setTimeout(() => playVoice("hny", "Happy New Year!", { rate: 1.0, pitch: 1.26 }), 300));
             showScreen("title");
           }, 8400));
         }
