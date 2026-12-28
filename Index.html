@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027 — B ❤️ B</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #060917;
+      font-family: system-ui, -apple-system, "Noto Sans Lao", sans-serif;
+      color: #fff;
+      -webkit-tap-highlight-color: transparent;
+    }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+
+    .screen {
+      position: fixed; inset: 0; z-index: 10;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; text-align: center;
+    }
+    .screen.active { display: flex; }
+
+    .intro-box h1 {
+      font-size: clamp(26px, 5.5vw, 44px);
+      font-weight: 600; color: #f7f9ff;
+      text-shadow: 0 0 24px rgba(170, 200, 255, 0.45);
+      margin-bottom: 22px;
+    }
+    .btn {
+      background: linear-gradient(135deg, #ffe59e, #d98a2b);
+      color: #1a1106; border: none; border-radius: 999px;
+      padding: 12px 30px; font-size: 15.5px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 10px 28px rgba(255, 198, 96, 0.38);
+    }
+
+    .ring-count {
+      width: clamp(140px, 34vw, 205px); height: clamp(140px, 34vw, 205px);
+      border-radius: 50%;
+      border: 3px solid rgba(255, 214, 128, 0.75);
+      box-shadow: 0 0 36px rgba(255, 195, 95, 0.35), inset 0 0 28px rgba(255, 195, 95, 0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: clamp(68px, 16vw, 112px); font-weight: 700; color: #ffd978;
+      background: rgba(8, 13, 30, 0.55);
+    }
+
+    .hero-title { pointer-events: none; gap: 8px; }
+    .hero-title .line1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(38px, 8.5vw, 76px); font-style: italic;
+      color: #eef4ff;
+      text-shadow: 0 0 20px rgba(135, 185, 255, 0.9), 0 0 46px rgba(255, 175, 225, 0.55);
+    }
+    .hero-title .line2 {
+      font-size: clamp(34px, 7vw, 62px); letter-spacing: 8px;
+      color: #ffe29d; text-shadow: 0 0 24px rgba(255, 200, 100, 0.75);
+      margin-bottom: 18px;
+    }
+    .hero-title .btn { pointer-events: auto; }
+
+    .puzzle-panel {
+      background: rgba(11, 17, 36, 0.86);
+      border: 1px solid rgba(255, 222, 155, 0.35);
+      border-radius: 20px; padding: 18px;
+      width: min(390px, 92vw);
+      backdrop-filter: blur(8px);
+    }
+    .puzzle-panel h2 { font-size: 18px; color: #ffe7b3; margin-bottom: 4px; }
+    .puzzle-panel p { font-size: 13px; color: #cbd6f3; margin-bottom: 12px; }
+
+    .puzzle-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      aspect-ratio: 1 / 1; background: #060a17; padding: 4px; border-radius: 12px;
+      transition: gap 0.45s ease, padding 0.45s ease;
+    }
+    .puzzle-grid.solved { gap: 0; padding: 0; }
+    .tile {
+      border-radius: 6px; border: 2px solid transparent;
+      background-repeat: no-repeat; cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease, border-radius 0.45s ease;
+    }
+    .tile.selected { border-color: #ffe28e; transform: scale(0.95); z-index: 2; }
+    .puzzle-grid.solved .tile { border-radius: 0; border-width: 0; }
+
+    .polaroid-card {
+      width: min(430px, 93vw); max-height: 88vh; overflow-y: auto;
+      background: #f6f1e7; color: #2b241d;
+      border-radius: 18px; padding: 18px 18px 22px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75);
+      text-align: left;
+    }
+    .polaroid-photo {
+      background: #fff; padding: 10px 10px 16px; border-radius: 8px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16); margin-bottom: 14px;
+    }
+    .polaroid-photo img {
+      width: 100%; max-height: 36vh; object-fit: contain; object-position: center top;
+      display: block; border-radius: 4px; background: #111;
+    }
+    .polaroid-card h3 {
+      text-align: center; font-size: 18px; color: #7c3f28; margin-bottom: 10px;
+    }
+    .polaroid-card .msg {
+      font-size: 14.5px; line-height: 1.78; white-space: pre-line; min-height: 120px;
+    }
+    .polaroid-card .actions {
+      margin-top: 16px; display: flex; justify-content: center; gap: 10px;
+    }
+    .btn-dark {
+      background: #2b241d; color: #fff4dc; border: none; border-radius: 999px;
+      padding: 9px 22px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fwCanvas"></canvas>
+
+  <section id="introScreen" class="screen active">
+    <div class="intro-box">
+      <h1>ເບິ່ງພຸນຳກັນບໍ່ 🎇</h1>
+      <button id="startBtn" class="btn">ຈູດພຸເລີຍ</button>
+    </div>
+  </section>
+
+  <section id="countScreen" class="screen">
+    <div id="countNum" class="ring-count">3</div>
+  </section>
+
+  <section id="titleScreen" class="screen hero-title">
+    <div class="line1">Happy New Year</div>
+    <div class="line2">2027</div>
+    <button id="toPuzzleBtn" class="btn">ເປີດຄຳອວຍພອນ</button>
+  </section>
+
+  <section id="puzzleScreen" class="screen">
+    <div class="puzzle-panel">
+      <h2>ຕໍ່ຮູບໃຫ້ຄົບກ່ອນເປີດກາດ</h2>
+      <p>ແຕະ 2 ຊິ້ນເພື່ອສະຫຼັບບ່ອນ</p>
+      <div id="puzzleGrid" class="puzzle-grid"></div>
+    </div>
+  </section>
+
+  <section id="cardScreen" class="screen">
+    <div class="polaroid-card">
+      <div class="polaroid-photo">
+        <img src="IMG_2685.jpeg" alt="B ❤️ B" />
+      </div>
+      <h3>✨ Happy New Year 2027 ❤️</h3>
+      <div id="typedMsg" class="msg"></div>
+      <div class="actions">
+        <button id="replayBtn" class="btn-dark">ເບິ່ງອີກຮອບ</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const MESSAGE = "Happy New Year, B 🎇 ຂໍອວຍພອນໃຫ້ເຈົ້າມີແຕ່ຄວາມສຸກ ສຸຂະພາບແຂງແຮງ ປະສົບຜົນສຳເລັດໃນທຸກດ້ານ, ຂ້ອຍຂໍນຳອາຫຼີລະກັບມາຢູ່ນຳຂ້ອຍສາ ຂ້ອຍຮັກເຈົ້າອາຫຼີ ແລະ ໃຫ້ໂອກາດຂ້ອຍແນ່ ຂ້ອຍສັນຍາຊິດູແລເຈົ້າເປັນຢ່າງດີ ໃຫ້ເຮົາໄດ້ສົມຫວັງນຳກັນສາບີເອີຍ ຂໍອາຫຼີກັບມາຢູ່ນຳກັນ ແລະ ຄຽງຂ້າງກັນຕະຫຼອດໄປ 🙏🏻❤️";
+
+    const canvas = document.getElementById("fwCanvas");
+    const ctx = canvas.getContext("2d");
+    let w, h, particles = [], rockets = [], timers = [], typingTimer = null;
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    let audioCtx = null;
+    function unlockAudio() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      } catch (_) {}
+    }
+    function playCount(num) {
+      unlockAudio();
+      try {
+        if (audioCtx) {
+          const t = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(num === 3 ? 523 : num === 2 ? 659 : 880, t);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.exponentialRampToValueAtTime(0.18, t + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0008, t + 0.55);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.6);
+        }
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance({ 3: "Three", 2: "Two", 1: "One" }[num]);
+          u.lang = "en-US"; u.rate = 0.9;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (_) {}
+    }
+    function playBoom(vol = 0.3) {
+      try {
+        if (!audioCtx) return;
+        const len = Math.floor(audioCtx.sampleRate * 0.65);
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.32));
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const lp = audioCtx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 340;
+        const g = audioCtx.createGain(); g.gain.value = vol;
+        src.connect(lp); lp.connect(g); g.connect(audioCtx.destination);
+        src.start();
+      } catch (_) {}
+    }
+
+    function burst(x, y, hue = null) {
+      playBoom(0.24);
+      const base = hue ?? Math.random() * 360;
+      for (let i = 0; i < 120; i++) {
+        const ang = (Math.PI * 2 * i) / 120 + (Math.random() - 0.5) * 0.1;
+        const spd = 2.2 + Math.random() * 4.6;
+        particles.push({
+          x, y, px: x, py: y,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+          life: 1.5, decay: 0.011 + Math.random() * 0.008,
+          color: `hsl(${base + (Math.random() * 32 - 16)}, 96%, 68%)`,
+          size: 2.1, drag: 0.983, grav: 0.062
+        });
+      }
+    }
+
+    function launchRocket(tx, ty, hue = null) {
+      rockets.push({ x: w * (0.25 + Math.random() * 0.5), y: h, tx, ty, hue });
+    }
+
+    function loop() {
+      ctx.fillStyle = "rgba(6, 9, 23, 0.22)";
+      ctx.fillRect(0, 0, w, h);
+
+      if (Math.random() < 0.045) {
+        launchRocket(w * (0.15 + Math.random() * 0.7), h * (0.16 + Math.random() * 0.28));
+      }
+
+      rockets = rockets.filter(r => {
+        const px = r.x, py = r.y;
+        r.x += (r.tx - r.x) * 0.085;
+        r.y += (r.ty - r.y) * 0.085;
+        ctx.strokeStyle = "#ffe8ad"; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(r.x, r.y); ctx.stroke();
+        if (Math.hypot(r.tx - r.x, r.ty - r.y) < 12) {
+          burst(r.tx, r.ty, r.hue);
+          return false;
+        }
+        return true;
+      });
+
+      particles = particles.filter(p => {
+        p.px = p.x; p.py = p.y;
+        p.vy += p.grav; p.vx *= p.drag; p.vy *= p.drag;
+        p.x += p.vx; p.y += p.vy;
+        p.life -= p.decay;
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.strokeStyle = p.color; ctx.lineWidth = p.size;
+        ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
+        ctx.globalAlpha = 1;
+        return p.life > 0;
+      });
+
+      requestAnimationFrame(loop);
+    }
+    loop();
+
+    const screens = {
+      intro: document.getElementById("introScreen"),
+      count: document.getElementById("countScreen"),
+      title: document.getElementById("titleScreen"),
+      puzzle: document.getElementById("puzzleScreen"),
+      card: document.getElementById("cardScreen")
+    };
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.remove("active"));
+      screens[name].classList.add("active");
+    }
+
+    function clearTimers() {
+      timers.forEach(clearTimeout); timers = [];
+      clearInterval(typingTimer);
+    }
+
+    const countNum = document.getElementById("countNum");
+    document.getElementById("startBtn").addEventListener("click", () => {
+      clearTimers();
+      showScreen("count");
+      [3, 2, 1].forEach((n, idx) => {
+        timers.push(setTimeout(() => {
+          countNum.textContent = n;
+          playCount(n);
+        }, idx * 1200));
+      });
+      timers.push(setTimeout(() => {
+        launchRocket(w * 0.5, h * 0.3, 45);
+        timers.push(setTimeout(() => {
+          showScreen("title");
+          burst(w * 0.25, h * 0.28, 335);
+          burst(w * 0.75, h * 0.28, 205);
+        }, 650));
+      }, 3600));
+    });
+
+    const puzzleGrid = document.getElementById("puzzleGrid");
+    let order = [], selected = null, puzzleDone = false;
+
+    function initPuzzle() {
+      puzzleDone = false;
+      selected = null;
+      puzzleGrid.classList.remove("solved");
+      order = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+      do {
+        order.sort(() => Math.random() - 0.5);
+      } while (order.every((v, i) => v === i));
+      renderPuzzle();
+    }
+
+    function renderPuzzle() {
+      puzzleGrid.innerHTML = "";
+      order.forEach((pieceIdx, slotIdx) => {
+        const tile = document.createElement("div");
+        tile.className = "tile" + (selected === slotIdx ? " selected" : "");
+        const col = pieceIdx % 3, row = Math.floor(pieceIdx / 3);
+        tile.style.backgroundImage = `url("IMG_2685.jpeg")`;
+        tile.style.backgroundSize = "300% 300%";
+        tile.style.backgroundPosition = `${col * 50}% ${row * 50}%`;
+        tile.addEventListener("click", () => {
+          if (puzzleDone) return;
+          if (selected === null) {
+            selected = slotIdx;
+            renderPuzzle();
+          } else if (selected === slotIdx) {
+            selected = null;
+            renderPuzzle();
+          } else {
+            [order[selected], order[slotIdx]] = [order[slotIdx], order[selected]];
+            selected = null;
+            renderPuzzle();
+            if (order.every((v, i) => v === i)) {
+              puzzleDone = true;
+              puzzleGrid.classList.add("solved");
+              burst(w * 0.5, h * 0.45, 335);
+              timers.push(setTimeout(openCard, 900));
+            }
+          }
+        });
+        puzzleGrid.appendChild(tile);
+      });
+    }
+
+    function openCard() {
+      showScreen("card");
+      const el = document.getElementById("typedMsg");
+      el.textContent = "";
+      let i = 0;
+      clearInterval(typingTimer);
+      typingTimer = setInterval(() => {
+        el.textContent += MESSAGE[i] || "";
+        i++;
+        if (i >= MESSAGE.length) clearInterval(typingTimer);
+      }, 28);
+    }
+
+    document.getElementById("toPuzzleBtn").addEventListener("click", () => {
+      initPuzzle();
+      showScreen("puzzle");
+    });
+
+    document.getElementById("replayBtn").addEventListener("click", () => {
+      clearTimers();
+      showScreen("intro");
+    });
+  </script>
+</body>
+</html>
