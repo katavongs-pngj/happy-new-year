@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Happy New Year 2027 — B ❤️ B (v8)</title>
+  <title>Happy New Year 2027 — B ❤️ B (v9)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -116,7 +116,7 @@
     <div class="intro-box">
       <div class="intro-sub">ປີໃໝ່ນີ້...</div>
       <h1>ຈຸດພຸນຳກັນນະ 🎇</h1>
-      <div class="intro-hint">ແຕະທີ່ສາຍຊະນວນເພື່ອຈູດພຸ</div>
+      <div class="intro-hint">ແຕະທີ່ສາຍຈູດພຸ</div>
     </div>
   </section>
   <div id="fuseHit" class="fuse-hit"></div>
@@ -147,7 +147,7 @@
   </section>
 
   <script>
-    const MESSAGE = "Happy New Year, B 🎇 ຂໍອວຍພອນໃຫ້ເຈົ້າມີແຕ່ຄວາມສຸກ ສຸຂະພາບແຂງແຮງ ປະສົບຜົນສຳເລັດໃນທຸກດ້ານ, ຂ້ອຍຂໍນຳອາຫຼີລະກັບມາຢູ່ນຳຂ້ອຍສາ ຂ້ອຍຮັກເຈົ້າອາຫຼີ ແລະ ໃຫ້ໂອກາດຂ້ອຍແນ່ ຂ້ອຍສັນຍາຊິດູແລເຈົ້າເປັນຢ່າງດີ ໃຫ້ເຮົາໄດ້ສົມຫວັງນຳກັນສາບີເອີຍ ຂໍອາຫຼີກັບມາຢູ່ນຳກັນ ແລະ ຄຽງຂ້າງກັນຕະຫຼອດໄປ 🙏🏻❤️";
+    const MESSAGE = "Happy New Year🎇Ner Bee🫶🏻 ຂໍອວຍພອນໃຫ້ເຈົ້າມີແຕ່ຄວາມສຸກ ສຸຂະພາບແຂງແຮງ ປະສົບຜົນສຳເລັດໃນທຸກດ້ານ, ຂ້ອຍຂໍນຳອາຫຼີລະກັບມາຢູ່ນຳຂ້ອຍສາ ຂ້ອຍຮັກເຈົ້າອາຫຼີ ແລະ ໃຫ້ໂອກາດຂ້ອຍແນ່ ຂ້ອຍສັນຍາຊິດູແລເຈົ້າເປັນຢ່າງດີ ໃຫ້ເຮົາໄດ້ສົມຫວັງນຳກັນສາບີເອີຍ ຂໍອາຫຼີກັບມາຢູ່ນຳກັນ ແລະ ຄຽງຂ້າງກັນຕະຫຼອດໄປຂອ້ຍຍັງຮັກເຈົ້າສະເໜີບໍ່ວ່າຈະເປັນຈັ່ງໃດ ໄວມີເວລາວ່າງໄປຫຼີ້ນດາລາດນຳກັນນໍ 🙏🏻❤️";
 
     const VOICE_FILES = { 3: "three.mp3", 2: "two.mp3", 1: "one.mp3", hny: "hny.mp3" };
     const voicePlayers = {};
@@ -156,6 +156,14 @@
       a.preload = "auto";
       voicePlayers[k] = a;
     });
+
+    let cachedVoices = [];
+    if ("speechSynthesis" in window) {
+      cachedVoices = window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => {
+        cachedVoices = window.speechSynthesis.getVoices();
+      };
+    }
 
     const canvas = document.getElementById("fwCanvas");
     const ctx = canvas.getContext("2d");
@@ -182,9 +190,15 @@
         src.connect(audioCtx.destination);
         src.start(0);
       } catch (_) {}
+      try {
+        if ("speechSynthesis" in window) {
+          const primer = new SpeechSynthesisUtterance("");
+          primer.volume = 0;
+          window.speechSynthesis.speak(primer);
+        }
+      } catch (_) {}
     }
 
-    // Soft low thump when rocket leaves the mortar (no whistle/whoosh)
     function playLiftThump() {
       try {
         if (!audioCtx) return;
@@ -201,7 +215,6 @@
       } catch (_) {}
     }
 
-    // Deep "ຕຸ້ມໆ" blast sound when firework bursts
     function playBoom(vol = 1.0) {
       try {
         if (!audioCtx) return;
@@ -246,14 +259,14 @@
 
     function speakFallback(text) {
       try {
-        if ("speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = "en-US";
-          u.rate = 0.85;
-          u.volume = 1;
-          window.speechSynthesis.speak(u);
-        }
+        if (!("speechSynthesis" in window)) return;
+        const u = new SpeechSynthesisUtterance(text);
+        const voice = cachedVoices.find(v => /^en/i.test(v.lang)) || cachedVoices[0];
+        if (voice) u.voice = voice;
+        u.lang = voice ? voice.lang : "en-US";
+        u.rate = 0.88;
+        u.volume = 1;
+        window.speechSynthesis.speak(u);
       } catch (_) {}
     }
 
@@ -449,19 +462,19 @@
             { key: 1, n: 1, word: "One" }
           ].forEach((item, idx) => {
             timers.push(setTimeout(() => {
-              playVoice(item.key, item.word);
               launchRocket(w * 0.5, h * 0.34, 45, [{ text: String(item.n), fontSize: 132, yRatio: 0.34 }], true);
-            }, idx * 2100));
+              timers.push(setTimeout(() => playVoice(item.key, item.word), 240));
+            }, idx * 2600));
           });
 
           timers.push(setTimeout(() => {
-            playVoice("hny", "Happy New Year 2027");
             launchRocket(w * 0.5, h * 0.3, 45, [
               { text: "Happy New Year", fontSize: 68, yRatio: 0.24 },
               { text: "2027", fontSize: 96, yRatio: 0.39 }
             ], true);
+            timers.push(setTimeout(() => playVoice("hny", "Happy New Year 2027"), 300));
             showScreen("title");
-          }, 6800));
+          }, 8400));
         }
       }
       requestAnimationFrame(stepFuse);
