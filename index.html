@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Happy New Year 2027 — B ❤️ B (v6)</title>
+  <title>Happy New Year 2027 — B ❤️ B (v7)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -147,7 +147,21 @@
   </section>
 
   <script>
-    const MESSAGE = "Happy New Year Ner Bee 🎇 ຂໍອວຍພອນໃຫ້ເຈົ້າມີແຕ່ຄວາມສຸກ ສຸຂະພາບແຂງແຮງ ປະສົບຜົນສຳເລັດໃນທຸກດ້ານ, ຂ້ອຍຂໍນຳອາຫຼີລະກັບມາຢູ່ນຳຂ້ອຍສາ ຂ້ອຍຮັກເຈົ້າອາຫຼີ ແລະ ໃຫ້ໂອກາດຂ້ອຍແນ່ ຂ້ອຍສັນຍາຊິດູແລເຈົ້າເປັນຢ່າງດີ ໃຫ້ເຮົາໄດ້ສົມຫວັງນຳກັນສາບີເອີຍ ຂໍອາຫຼີກັບມາຢູ່ນຳກັນ ແລະ ຄຽງຂ້າງກັນຕະຫຼອດໄປ ໄວມີເວໍາວ່າງໄປຫລີ້ນດາລາດນຳກັນນໍ 🙏🏻❤️";
+    const MESSAGE = "Happy New Year Ner Bee🎇 ຂໍອວຍພອນໃຫ້ເຈົ້າມີແຕ່ຄວາມສຸກ ສຸຂະພາບແຂງແຮງ ປະສົບຜົນສຳເລັດໃນທຸກດ້ານ, ຂ້ອຍຂໍນຳອາຫຼີລະກັບມາຢູ່ນຳຂ້ອຍສາ ຂ້ອຍຮັກເຈົ້າອາຫຼີ ແລະ ໃຫ້ໂອກາດຂ້ອຍແນ່ ຂ້ອຍສັນຍາຊິດູແລເຈົ້າເປັນຢ່າງດີ ໃຫ້ເຮົາໄດ້ສົມຫວັງນຳກັນສາບີເອີຍ ຂໍອາຫຼີກັບມາຢູ່ນຳກັນ ແລະ ຄຽງຂ້າງກັນຕະຫຼອດໄປ ໄວມີເວລາວ່າງໄປຫຼີ້ນດາລາດນຳກັນນໍ 🙏🏻❤️";
+
+    // Optional real voice audio files in repo root (if present, they play instead of TTS)
+    const VOICE_FILES = {
+      3: "three.mp3",
+      2: "two.mp3",
+      1: "one.mp3",
+      hny: "hny.mp3"
+    };
+    const voicePlayers = {};
+    Object.entries(VOICE_FILES).forEach(([k, src]) => {
+      const a = new Audio(src);
+      a.preload = "auto";
+      voicePlayers[k] = a;
+    });
 
     const canvas = document.getElementById("fwCanvas");
     const ctx = canvas.getContext("2d");
@@ -162,32 +176,11 @@
     window.addEventListener("resize", resize);
     resize();
 
-    let audioCtx = null, reverbNode = null;
-    function createReverb(ctx) {
-      const len = Math.floor(ctx.sampleRate * 1.1);
-      const buf = ctx.createBuffer(2, len, ctx.sampleRate);
-      for (let ch = 0; ch < 2; ch++) {
-        const data = buf.getChannelData(ch);
-        for (let i = 0; i < len; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4);
-        }
-      }
-      const conv = ctx.createConvolver();
-      conv.buffer = buf;
-      return conv;
-    }
-
+    let audioCtx = null;
     async function unlockAudio() {
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
-        if (!audioCtx) {
-          audioCtx = new AC();
-          reverbNode = createReverb(audioCtx);
-          const revGain = audioCtx.createGain();
-          revGain.gain.value = 0.35;
-          reverbNode.connect(revGain);
-          revGain.connect(audioCtx.destination);
-        }
+        if (!audioCtx) audioCtx = new AC();
         if (audioCtx.state === "suspended") await audioCtx.resume();
         const buf = audioCtx.createBuffer(1, 1, 22050);
         const src = audioCtx.createBufferSource();
@@ -197,104 +190,56 @@
       } catch (_) {}
     }
 
-    function playFuseSizzle(dur = 1.25) {
+    // Pure thump ("ຕຸ້ມໆ") firework explosion sound — no hiss, no crackle, no whoosh
+    function playBoom(vol = 1.0) {
       try {
         if (!audioCtx) return;
         const t = audioCtx.currentTime;
-        const len = Math.floor(audioCtx.sampleRate * dur);
-        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.7;
-        const src = audioCtx.createBufferSource();
-        src.buffer = buf;
-        const hp = audioCtx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 2200;
-        const g = audioCtx.createGain();
-        g.gain.setValueAtTime(0.36, t);
-        g.gain.exponentialRampToValueAtTime(0.005, t + dur);
-        src.connect(hp); hp.connect(g); g.connect(audioCtx.destination);
-        src.start(t);
-      } catch (_) {}
-    }
 
-    function playLaunchWhoosh() {
-      try {
-        if (!audioCtx) return;
-        const t = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(240, t);
-        osc.frequency.exponentialRampToValueAtTime(1950, t + 0.58);
-        g.gain.setValueAtTime(0.002, t);
-        g.gain.exponentialRampToValueAtTime(0.24, t + 0.12);
-        g.gain.exponentialRampToValueAtTime(0.002, t + 0.65);
-        osc.connect(g); g.connect(audioCtx.destination);
-        osc.start(t); osc.stop(t + 0.68);
-      } catch (_) {}
-    }
-
-    function playCrackle(vol = 0.28) {
-      try {
-        if (!audioCtx) return;
-        const t = audioCtx.currentTime;
-        const len = Math.floor(audioCtx.sampleRate * 0.65);
-        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) {
-          data[i] = Math.random() < 0.08 ? (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.5)) : 0;
-        }
-        const src = audioCtx.createBufferSource();
-        src.buffer = buf;
-        const bp = audioCtx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 3200;
-        const g = audioCtx.createGain();
-        g.gain.setValueAtTime(vol, t);
-        g.gain.exponentialRampToValueAtTime(0.002, t + 0.62);
-        src.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
-        if (reverbNode) g.connect(reverbNode);
-        src.start(t);
-      } catch (_) {}
-    }
-
-    function playBoom(vol = 0.92) {
-      try {
-        if (!audioCtx) return;
-        const t = audioCtx.currentTime;
-        // 1. Real blast noise
-        const len = Math.floor(audioCtx.sampleRate * 1.15);
-        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.26));
-        const src = audioCtx.createBufferSource();
-        src.buffer = buf;
-        const lp = audioCtx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 680;
-        const g = audioCtx.createGain();
-        g.gain.setValueAtTime(vol, t);
-        g.gain.exponentialRampToValueAtTime(0.002, t + 1.1);
-        src.connect(lp); lp.connect(g); g.connect(audioCtx.destination);
-        if (reverbNode) g.connect(reverbNode);
-        src.start(t);
-
-        // 2. Deep sub-bass thump
         const sub = audioCtx.createOscillator();
         const sg = audioCtx.createGain();
         sub.type = "sine";
-        sub.frequency.setValueAtTime(160, t);
-        sub.frequency.exponentialRampToValueAtTime(34, t + 0.55);
-        sg.gain.setValueAtTime(0.7, t);
-        sg.gain.exponentialRampToValueAtTime(0.002, t + 0.6);
+        sub.frequency.setValueAtTime(145, t);
+        sub.frequency.exponentialRampToValueAtTime(34, t + 0.42);
+        sg.gain.setValueAtTime(0.95 * vol, t);
+        sg.gain.exponentialRampToValueAtTime(0.001, t + 0.48);
         sub.connect(sg); sg.connect(audioCtx.destination);
-        sub.start(t); sub.stop(t + 0.62);
+        sub.start(t); sub.stop(t + 0.5);
+
+        const len = Math.floor(audioCtx.sampleRate * 0.45);
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.2));
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(210, t);
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.75 * vol, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+        src.connect(lp); lp.connect(g); g.connect(audioCtx.destination);
+        src.start(t);
       } catch (_) {}
     }
 
-    function speakPhrase(text, rate = 0.86) {
-      unlockAudio();
+    function playVoice(key, fallbackText) {
+      const player = voicePlayers[key];
+      if (player) {
+        player.currentTime = 0;
+        player.play().catch(() => speakFallback(fallbackText));
+      } else {
+        speakFallback(fallbackText);
+      }
+    }
+
+    function speakFallback(text) {
       try {
         if ("speechSynthesis" in window) {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
           u.lang = "en-US";
-          u.rate = rate;
+          u.rate = 0.85;
           u.volume = 1;
           window.speechSynthesis.speak(u);
         }
@@ -378,7 +323,7 @@
 
     function spawnTextFirework(lines, withSound = true) {
       particles = particles.filter(p => !p.guided);
-      if (withSound) { playBoom(0.96); playCrackle(0.32); }
+      if (withSound) playBoom(1.0);
       lines.forEach(line => {
         const pts = sampleTextPoints(line.text, line.fontSize, line.yRatio);
         pts.forEach((pt, i) => {
@@ -394,7 +339,7 @@
     }
 
     function burst(x, y, hue = null, withSound = true) {
-      if (withSound) { playBoom(0.9); playCrackle(0.28); }
+      if (withSound) playBoom(0.95);
       const base = hue ?? Math.random() * 360;
       for (let i = 0; i < 68; i++) {
         const ang = (Math.PI * 2 * i) / 68 + (Math.random() - 0.5) * 0.12;
@@ -409,7 +354,6 @@
     }
 
     function launchRocket(tx, ty, hue = null, linesAfter = null, withSound = true) {
-      if (withSound) playLaunchWhoosh();
       rockets.push({ x: w * 0.5, y: horizon - 46, tx, ty, hue, linesAfter, withSound });
     }
 
@@ -479,7 +423,6 @@
       ignited = true; fuseBurning = true;
       timers.forEach(clearTimeout); timers = [];
       await unlockAudio();
-      playFuseSizzle(1.25);
 
       const t0 = performance.now(), dur = 1250;
       function stepFuse(now) {
@@ -488,21 +431,19 @@
         else {
           fuseBurning = false; showMortar = false; fuseHit.style.pointerEvents = "none"; fireworksEnabled = true;
 
-          // Countdown fireworks: 3 -> 2 -> 1 with voice right as each launches
           [
-            { n: 3, word: "Three" },
-            { n: 2, word: "Two" },
-            { n: 1, word: "One" }
+            { key: 3, n: 3, word: "Three" },
+            { key: 2, n: 2, word: "Two" },
+            { key: 1, n: 1, word: "One" }
           ].forEach((item, idx) => {
             timers.push(setTimeout(() => {
-              speakPhrase(item.word, 0.85);
+              playVoice(item.key, item.word);
               launchRocket(w * 0.5, h * 0.34, 45, [{ text: String(item.n), fontSize: 132, yRatio: 0.34 }], true);
             }, idx * 2100));
           });
 
-          // Happy New Year 2027 firework + voice announcement
           timers.push(setTimeout(() => {
-            speakPhrase("Happy New Year 2027", 0.9);
+            playVoice("hny", "Happy New Year 2027");
             launchRocket(w * 0.5, h * 0.3, 45, [
               { text: "Happy New Year", fontSize: 68, yRatio: 0.24 },
               { text: "2027", fontSize: 96, yRatio: 0.39 }
