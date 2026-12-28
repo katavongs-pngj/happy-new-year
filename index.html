@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Happy New Year 2027 — B ❤️ B (v9)</title>
+  <title>Happy New Year 2027 — B ❤️ B (v10)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -35,6 +35,13 @@
       text-shadow: 0 0 24px rgba(255, 205, 110, 0.55);
     }
     .intro-hint { font-size: 13px; color: #d8e2ff; margin-top: 2px; }
+
+    .sound-test {
+      margin-top: 10px; pointer-events: auto;
+      background: rgba(255, 255, 255, 0.14); color: #ffe9b0;
+      border: 1px solid rgba(255, 222, 155, 0.45); border-radius: 999px;
+      padding: 6px 14px; font-size: 12.5px; cursor: pointer;
+    }
 
     .fuse-hit {
       position: fixed; left: 50%; top: 77%; transform: translate(-55%, -50%);
@@ -117,6 +124,7 @@
       <div class="intro-sub">ປີໃໝ່ນີ້...</div>
       <h1>ຈຸດພຸນຳກັນນະ 🎇</h1>
       <div class="intro-hint">ແຕະທີ່ສາຍຈູດພຸ</div>
+      <button id="testSoundBtn" class="sound-test" type="button">ທົດສອບສຽງ</button>
     </div>
   </section>
   <div id="fuseHit" class="fuse-hit"></div>
@@ -147,7 +155,7 @@
   </section>
 
   <script>
-    const MESSAGE = "Happy New Year🎇Ner Bee🫶🏻 ຂໍອວຍພອນໃຫ້ເຈົ້າມີແຕ່ຄວາມສຸກ ສຸຂະພາບແຂງແຮງ ປະສົບຜົນສຳເລັດໃນທຸກດ້ານ, ຂ້ອຍຂໍນຳອາຫຼີລະກັບມາຢູ່ນຳຂ້ອຍສາ ຂ້ອຍຮັກເຈົ້າອາຫຼີ ແລະ ໃຫ້ໂອກາດຂ້ອຍແນ່ ຂ້ອຍສັນຍາຊິດູແລເຈົ້າເປັນຢ່າງດີ ໃຫ້ເຮົາໄດ້ສົມຫວັງນຳກັນສາບີເອີຍ ຂໍອາຫຼີກັບມາຢູ່ນຳກັນ ແລະ ຄຽງຂ້າງກັນຕະຫຼອດໄປຂອ້ຍຍັງຮັກເຈົ້າສະເໜີບໍ່ວ່າຈະເປັນຈັ່ງໃດ ໄວມີເວລາວ່າງໄປຫຼີ້ນດາລາດນຳກັນນໍ 🙏🏻❤️";
+    const MESSAGE = "Happy New Year Ner Bee🫶🏻❤️ ຂໍອວຍພອນໃຫ້ເຈົ້າມີແຕ່ຄວາມສຸກ ສຸຂະພາບແຂງແຮງ ປະສົບຜົນສຳເລັດໃນທຸກດ້ານ, ຂ້ອຍຂໍນຳອາຫຼີລະກັບມາຢູ່ນຳຂ້ອຍສາ ຂ້ອຍຮັກເຈົ້າອາຫຼີ ແລະ ໃຫ້ໂອກາດຂ້ອຍແນ່ ຂ້ອຍສັນຍາຊິດູແລເຈົ້າເປັນຢ່າງດີ ໃຫ້ເຮົາໄດ້ສົມຫວັງນຳກັນສາບີເອີຍ ຂໍອາຫຼີກັບມາຢູ່ນຳກັນ ແລະ ຄຽງຂ້າງກັນຕະຫຼອດໄປຂອ້ຍຍັງຮັກເຈົ້າຕະຫຼອດບໍ່ວ່າຈະເປັນຈັ່ງໃດ ໄວມີເວລາວ່າງໄປຫຼີ້ນດາລາດນຳກັນນໍ 🙏🏻❤️";
 
     const VOICE_FILES = { 3: "three.mp3", 2: "two.mp3", 1: "one.mp3", hny: "hny.mp3" };
     const voicePlayers = {};
@@ -156,6 +164,9 @@
       a.preload = "auto";
       voicePlayers[k] = a;
     });
+
+    const boomAudio = new Audio("boom.mp3");
+    boomAudio.preload = "auto";
 
     let cachedVoices = [];
     if ("speechSynthesis" in window) {
@@ -179,11 +190,11 @@
     resize();
 
     let audioCtx = null;
-    async function unlockAudio() {
+    function unlockAudioSync() {
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!audioCtx) audioCtx = new AC();
-        if (audioCtx.state === "suspended") await audioCtx.resume();
+        if (audioCtx.state === "suspended") audioCtx.resume();
         const buf = audioCtx.createBuffer(1, 1, 22050);
         const src = audioCtx.createBufferSource();
         src.buffer = buf;
@@ -192,7 +203,7 @@
       } catch (_) {}
       try {
         if ("speechSynthesis" in window) {
-          const primer = new SpeechSynthesisUtterance("");
+          const primer = new SpeechSynthesisUtterance(" ");
           primer.volume = 0;
           window.speechSynthesis.speak(primer);
         }
@@ -216,6 +227,17 @@
     }
 
     function playBoom(vol = 1.0) {
+      let playedFile = false;
+      try {
+        const clone = boomAudio.cloneNode();
+        clone.volume = Math.min(1, vol);
+        const p = clone.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => { playedFile = true; }).catch(() => {});
+        }
+      } catch (_) {}
+
+      if (playedFile) return;
       try {
         if (!audioCtx) return;
         const t = audioCtx.currentTime;
@@ -442,12 +464,19 @@
       if (screens[name]) screens[name].classList.add("active");
     }
 
+    document.getElementById("testSoundBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      unlockAudioSync();
+      playBoom(1.0);
+      speakFallback("Three");
+    });
+
     const fuseHit = document.getElementById("fuseHit");
-    fuseHit.addEventListener("click", async () => {
+    fuseHit.addEventListener("click", () => {
       if (ignited) return;
       ignited = true; fuseBurning = true;
       timers.forEach(clearTimeout); timers = [];
-      await unlockAudio();
+      unlockAudioSync();
 
       const t0 = performance.now(), dur = 1250;
       function stepFuse(now) {
@@ -527,7 +556,7 @@
       }, 28);
     }
 
-    document.getElementById("toPuzzleBtn").addEventListener("click", async () => { await unlockAudio(); initPuzzle(); showScreen("puzzle"); });
+    document.getElementById("toPuzzleBtn").addEventListener("click", () => { unlockAudioSync(); initPuzzle(); showScreen("puzzle"); });
     document.getElementById("replayBtn").addEventListener("click", () => {
       timers.forEach(clearTimeout); timers = []; clearInterval(typingTimer);
       particles = []; rockets = []; sparks = [];
