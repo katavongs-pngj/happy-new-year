@@ -147,7 +147,7 @@
   </section>
 
   <script>
-    const MESSAGE = "Happy New Year🎇 Ner Bee❤️🫶🏻 ຂໍອວຍພອນໃຫ້ເຈົ້າມີແຕ່ຄວາມສຸກ ສຸຂະພາບແຂງແຮງ ປະສົບຜົນສຳເລັດໃນທຸກດ້ານ, ຂ້ອຍຂໍນຳອາຫຼີລະກັບມາຢູ່ນຳຂ້ອຍສາ ຂ້ອຍຮັກເຈົ້າອາຫຼີ ແລະ ໃຫ້ໂອກາດຂ້ອຍແນ່ ຂ້ອຍສັນຍາຊິດູແລເຈົ້າເປັນຢ່າງດີ ໃຫ້ເຮົາໄດ້ສົມຫວັງນຳກັນສາບີເອີຍ ຂໍອາຫຼີກັບມາຢູ່ນຳກັນ ແລະ ຄຽງຂ້າງກັນຕະຫຼອດໄປຂອ້ຍຍັງຮັກເຈົ້າຕະຫຼອດບໍ່ຊິເປັນຈັ່ງໃດ 🙏🏻❤️";
+    const MESSAGE = "Happy New Year🎇 Ner Bee❤️🫶🏻 ຂໍອວຍພອນໃຫ້ເຈົ້າມີແຕ່ຄວາມສຸກ ສຸຂະພາບແຂງແຮງ ປະສົບຜົນສຳເລັດໃນທຸກດ້ານ, ຂ້ອຍຂໍນຳອາຫຼີລະກັບມາຢູ່ນຳຂ້ອຍສາ ຂ້ອຍຮັກເຈົ້າອາຫຼີ ແລະ ໃຫ້ໂອກາດຂ້ອຍແນ່ ຂ້ອຍສັນຍາຊິດູແລເຈົ້າເປັນຢ່າງດີ ໃຫ້ເຮົາໄດ້ສົມຫວັງນຳກັນສາບີເອີຍ ຂໍອາຫຼີກັບມາຢູ່ນຳກັນ ແລະ ຄຽງຂ້າງກັນຕະຫຼອດໄປຂອ້ຍຍັງຮັກເຈົ້າຕະຫຼອດບໍ່ຊິເປັນຈັ່ງໃດ ໄວມີເວລາວ່າງໄປຫຼີ້ນດາລາດນຳກັນນໍ 🙏🏻❤️";
 
     // รองรับทั้งชื่อที่ iOS ส่งเป็น .mp3.mp4 และชื่อ .mp3 ปกติ
     const VOICE_CANDIDATES = {
@@ -189,6 +189,7 @@
     const ctx = canvas.getContext("2d");
     let w, h, horizon, particles = [], rockets = [], sparks = [], timers = [], typingTimer = null;
     let fireworksEnabled = false, showMortar = true, fuseBurning = false, fuseProgress = 0, ignited = false;
+    let hnyCelebrationStarted = false, ambientBoomTimer = null;
 
     function resize() {
       w = canvas.width = window.innerWidth;
@@ -453,6 +454,32 @@
       rockets.push({ x: w * 0.5, y: horizon - 46, tx, ty, hue, linesAfter, withSound });
     }
 
+    function startContinuousFireworks() {
+      if (hnyCelebrationStarted) return;
+      hnyCelebrationStarted = true;
+
+      clearInterval(ambientBoomTimer);
+      ambientBoomTimer = setInterval(() => {
+        if (!fireworksEnabled) return;
+        const tx = w * (0.18 + Math.random() * 0.64);
+        const ty = h * (0.18 + Math.random() * 0.26);
+        const hue = Math.random() * 360;
+        launchRocket(tx, ty, hue, null, true);
+
+        if (Math.random() < 0.45) {
+          setTimeout(() => {
+            if (!fireworksEnabled) return;
+            burst(
+              w * (0.22 + Math.random() * 0.56),
+              h * (0.22 + Math.random() * 0.24),
+              Math.random() * 360,
+              true
+            );
+          }, 420);
+        }
+      }, 1700);
+    }
+
     function loop(now = 0) {
       ctx.fillStyle = fireworksEnabled ? "rgba(5, 8, 22, 0.24)" : "rgba(5, 8, 22, 0.55)";
       ctx.fillRect(0, 0, w, h);
@@ -518,6 +545,7 @@
       if (ignited) return;
       ignited = true; fuseBurning = true;
       timers.forEach(clearTimeout); timers = [];
+      clearInterval(ambientBoomTimer); ambientBoomTimer = null; hnyCelebrationStarted = false;
       unlockAudioSync();
 
       const t0 = performance.now(), dur = 1250;
@@ -545,6 +573,7 @@
             ], true);
             timers.push(setTimeout(() => playVoice("hny", "Happy New Year!", { rate: 1.0, pitch: 1.26 }), 300));
             showScreen("title");
+            startContinuousFireworks();
           }, 8400));
         }
       }
@@ -601,6 +630,7 @@
     document.getElementById("toPuzzleBtn").addEventListener("click", () => { unlockAudioSync(); initPuzzle(); showScreen("puzzle"); });
     document.getElementById("replayBtn").addEventListener("click", () => {
       timers.forEach(clearTimeout); timers = []; clearInterval(typingTimer);
+      clearInterval(ambientBoomTimer); ambientBoomTimer = null; hnyCelebrationStarted = false;
       particles = []; rockets = []; sparks = [];
       fireworksEnabled = false; showMortar = true; fuseBurning = false; fuseProgress = 0; ignited = false;
       fuseHit.style.pointerEvents = "auto"; showScreen("intro");
